@@ -12,21 +12,29 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
 
-      - name: Restaurar projeto
+      - name: Instalar Android SDK
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extrair projeto
         run: |
           unzip -o OS_PERFORMACE46_v0.6_compilacao_automatica.zip -d /tmp/osperf
 
@@ -35,9 +43,9 @@ jobs:
           cd /tmp/osperf/OS_PERFORMACE46
           gradle --no-daemon assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
         with:
           name: OS-PERFORMACE46-debug-apk
           path: /tmp/osperf/OS_PERFORMACE46/app/build/outputs/apk/debug/app-debug.apk
-
           
