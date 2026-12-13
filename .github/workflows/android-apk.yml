@@ -12,7 +12,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Baixar projeto
         uses: actions/checkout@v4
@@ -37,6 +36,20 @@ jobs:
       - name: Extrair projeto
         run: |
           unzip -o OS_PERFORMACE46_v0.6_compilacao_automatica.zip -d /tmp/osperf
+
+      - name: Corrigir compatibilidade Java e Kotlin
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("/tmp/osperf/OS_PERFORMACE46/app/build.gradle.kts")
+          s = p.read_text()
+          s = s.replace(
+              "android {\n",
+              "android {\n    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }\n",
+              1
+          )
+          p.write_text(s)
+          PY
 
       - name: Compilar APK
         run: |
